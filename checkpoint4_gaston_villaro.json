@@ -1,0 +1,564 @@
+{
+  "name": "checkpoint4_gaston_villaro",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "maxResults": 3,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "c00bfbfc-e2de-438e-815d-9268d905ee41",
+      "name": "Entrada Gmail",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6E15MW2cYFV4TYhF",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e9399367-256f-4033-8235-6e99c0efc812",
+              "leftValue": "={{ ($json.Subject || '').toLowerCase().trim() }}",
+              "rightValue": "auto-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "24bbeecd-aaba-43fc-bcfc-26566bc941d2",
+              "leftValue": "={{ ($json.Subject || '').toLowerCase().trim() }}",
+              "rightValue": "out of office",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "762e671d-26c9-4962-9d34-dc261ac028bd",
+              "leftValue": "={{ ($json.Subject || '').toLowerCase().trim() }}",
+              "rightValue": "undeliverable",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "5d4b6210-7642-42d6-a725-6337522a4e09",
+              "leftValue": "={{ ($json.From || '').toLowerCase().trim() }}",
+              "rightValue": "no-reply@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "e9414694-14a5-4a7a-a5da-16f2b01a92db",
+              "leftValue": "={{ ($json.From || '').toLowerCase().trim() }}",
+              "rightValue": "noreply@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "fbbc91c9-12a3-455e-a6d6-5810496d0f93",
+      "name": "Filtrar correos automaticos"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c513dc2b-1792-4a10-9570-82d4a0f23457",
+              "name": "email",
+              "value": "={{ (($json.From || '').match(/<([^>]+)>/)?.[1] || $json.From || '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "76cf0687-d1fb-4dbe-9261-a2fa79a08e57",
+              "name": "remitente",
+              "value": "={{ ($json.From || '').replace(/<[^>]+>/g, '').replace(/\"/g, '').trim() || (($json.From || '').match(/<([^>]+)>/)?.[1] || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "4bc74dd1-3201-48b1-81d1-dea89bd9e0d5",
+              "name": "asunto",
+              "value": "={{ ($json.Subject || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "93f8b4fd-d422-4414-a690-1a5d7eb2d273",
+              "name": "cuerpo",
+              "value": "={{ ($json.text || $json.snippet || '').replace(/\\s+/g, ' ').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -224,
+        16
+      ],
+      "id": "74397ad3-4603-416c-a850-64e5f6edabe5",
+      "name": "Limpiar y validar datos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dd5129f0-95bf-407f-a717-4b67c55d9cc7",
+              "leftValue": "={{ ($json.email || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "fcc93df5-c8ba-475f-b385-8a7d2bac72c7",
+              "leftValue": "={{ ($json.email || '').trim() }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -48,
+        16
+      ],
+      "id": "5b45fe5a-49b6-4967-9dfc-f92ea36cc5ec",
+      "name": "Validar email"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "value": "={{ $json.email }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        176,
+        0
+      ],
+      "id": "40d1ac59-5bb0-457d-9b42-c5e393b97501",
+      "name": "Buscar contacto HubSpot",
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "jvMPcFBdL1wbVK4e",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "910c7362-06f8-4ecb-80e9-b8d3edde481a",
+              "leftValue": "={{ $json.id || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        368,
+        0
+      ],
+      "id": "1c259e63-b26e-4f27-ae48-fd911328455c",
+      "name": "Existe contacto"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $('Limpiar y validar datos').item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Limpiar y validar datos').item.json.remitente }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        192
+      ],
+      "id": "728235e2-c712-432a-b5c4-8f91578afdd0",
+      "name": "Crear contacto",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "jvMPcFBdL1wbVK4e",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $('Limpiar y validar datos').item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Limpiar y validar datos').item.json.remitente }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        -176
+      ],
+      "id": "503e5b8d-73eb-4ab4-93d9-9ab4a3e3dbcb",
+      "name": "Actualizar contacto",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "jvMPcFBdL1wbVK4e",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Remitente: {{ $('Limpiar y validar datos').item.json.remitente }} ({{ $('Limpiar y validar datos').item.json.email }})\nAsunto: {{ $('Limpiar y validar datos').item.json.asunto }}\nMensaje: {{ $('Limpiar y validar datos').item.json.cuerpo }}",
+        "options": {
+          "systemMessage": "Redactá una respuesta breve, cordial y profesional en español para dejar como borrador. No inventes precios, fechas ni compromisos que no estén en el correo recibido."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        624,
+        16
+      ],
+      "id": "de8a9395-2b2d-4c2f-9cba-6f9cd4d6a831",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        240
+      ],
+      "id": "99d9ed07-2be1-4c41-90a3-af6eeb402772",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WjVa5TlVyjUYm60c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Limpiar y validar datos').item.json.email }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        752,
+        352
+      ],
+      "id": "d9255a2d-c107-4f06-8793-11ae7c1a8588",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Limpiar y validar datos').item.json.asunto }}",
+        "message": "={{ $json.output }}",
+        "options": {
+          "threadId": "={{ $('Entrada Gmail').item.json.threadId }}",
+          "sendTo": "={{ $('Limpiar y validar datos').item.json.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        16
+      ],
+      "id": "6fce0d77-91eb-4732-9d7d-2a886ef42346",
+      "name": "Crear borrador Gmail",
+      "webhookId": "42f38b62-31d0-4773-8ed2-456692a16a33",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6E15MW2cYFV4TYhF",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7620384847",
+        "text": "=Nuevo borrador listo para revisión\nRemitente: {{ $('Limpiar y validar datos').item.json.remitente }} ({{ $('Limpiar y validar datos').item.json.email }})\nAsunto: {{ $('Limpiar y validar datos').item.json.asunto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        16
+      ],
+      "id": "ef18f408-219a-4c32-91d5-11a6752e930b",
+      "name": "Notificar equipo",
+      "webhookId": "e050d531-d342-4cfe-9724-b78b5453e646",
+      "credentials": {
+        "telegramApi": {
+          "id": "AGaMvqtqkQsvjDDw",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Entrada Gmail": {
+      "main": [
+        [
+          {
+            "node": "Filtrar correos automaticos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar correos automaticos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Limpiar y validar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar y validar datos": {
+      "main": [
+        [
+          {
+            "node": "Validar email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar email": {
+      "main": [
+        [
+          {
+            "node": "Buscar contacto HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Buscar contacto HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Existe contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe contacto": {
+      "main": [
+        [
+          {
+            "node": "Actualizar contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear contacto": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar contacto": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Crear borrador Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear borrador Gmail": {
+      "main": [
+        [
+          {
+            "node": "Notificar equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bbaf8317-3eb9-4326-a78f-0d78483a82fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6f9f13b3003443137094ffe4f386121bc6dc391a68d9b19c7b00fa70c5e12d2"
+  },
+  "nodeGroups": [],
+  "id": "otpWeadk2yAXQhpr",
+  "tags": []
+}
